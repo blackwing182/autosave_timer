@@ -19,6 +19,14 @@ return function(mod)
     lastSave = love.timer.getTime()
   end)
 
+  -- fires on EVERY writeSave() -- ours or a manual Start Menu save
+  -- (Game.lua:806). Resetting the clock here means a manual save
+  -- always pushes our next autosave out by a full interval, instead
+  -- of us re-firing shortly after it.
+  mod.events:on("save.writing", function()
+    lastSave = love.timer.getTime()
+  end)
+
   mod.events:on("battle.started", function() battling = true end)
   mod.events:on("battle.ended", function() battling = false end)
 
@@ -28,14 +36,11 @@ return function(mod)
     local interval = tonumber(mod.options:get("interval_min")) * 60
     local now = love.timer.getTime()
     if now - lastSave < interval then return end
-    lastSave = now
 
-    local written = game:writeSave()
+    local written = game:writeSave()  -- fires save.writing, which
+                                       -- resets lastSave for us above
+
     if written ~= false and mod.options:get("notify") then
-      -- opts.auto self-dismisses the box after `delay` frames once the
-      -- text finishes typing -- the same mechanism vanilla uses for
-      -- "Hey! Wait!"-style transient messages (src/render/TextBox.lua).
-      -- 90 frames @ 60fps =~ 1.5s on screen.
       game.stack:push(mod.ui.TextBox.new(
         game, "Autosaving...\nGame saved!", nil, { auto = { delay = 90 } }))
     end
