@@ -1,5 +1,6 @@
 return function(mod)
   mod.options:define({
+    { key = "enabled", type = "toggle", label = "AUTOSAVE", default = true },
     { key = "interval_min", type = "choice", label = "AUTOSAVE EVERY",
       choices = { {"1 MIN","1"}, {"3 MIN","3"}, {"5 MIN","5"} },
       default = "3" },
@@ -32,6 +33,7 @@ return function(mod)
 
   local function maybeAutosave()
     if not game or battling or not lastSave then return end
+    if not mod.options:get("enabled") then return end
 
     local interval = tonumber(mod.options:get("interval_min")) * 60
     local now = love.timer.getTime()
